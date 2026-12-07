@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma bibliothèque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7ece6;--paper:#fffaf7;--ink:#2b1d2e;--soft:#7a6577;--line:#e8d5cd;--pine:#1f5c4d;--pine-d:#164539;--star:#e5a02a;--read:#2f7d5b;--toread:#b8741a;--miss:#a8404f;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.hidden{display:none!important}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-box{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:40px 32px;width:min(420px,100%);text-align:center;box-shadow:0 20px 50px -25px rgba(43,29,46,.35)}
+.login-box h1{font-size:2.2rem;margin-bottom:6px}
+.login-box p{color:var(--soft);margin:0 0 24px}
+.login-box input{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;margin-bottom:12px;text-align:center}
+.err{color:var(--miss);font-size:.9rem;min-height:1.3em;margin-top:10px}
+.btn{background:var(--pine);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:700}
+.btn:hover{background:var(--pine-d)}
+.btn.full{width:100%}
+.btn.ghost{background:transparent;color:var(--pine);border:1.5px solid var(--pine)}
+.btn.ghost:hover{background:var(--pine);color:#fff}
+.btn.sm{padding:7px 12px;font-size:.88rem;border-radius:9px}
+/* app */
+header{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:5}
+header h1{font-size:1.5rem}
+nav{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px}
+nav button{border:0;background:transparent;padding:8px 16px;border-radius:9px;font-weight:500;color:var(--soft)}
+nav button.on{background:var(--pine);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:28px clamp(16px,4vw,32px) 80px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.bar input[type=search],.bar input[type=text],.bar input[type=number],.bar select{padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.bar input[type=search]{flex:1;min-width:200px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 14px;font-size:.9rem}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.card{display:flex;gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.cover{width:84px;height:124px;flex:none;border-radius:6px;object-fit:cover;background:linear-gradient(160deg,#d8b8a8,#b98d8d);box-shadow:3px 4px 10px -4px rgba(43,29,46,.4);display:grid;place-items:center;color:#fff;font-family:Fraunces,serif;font-size:1.6rem}
+.cover.wide{height:auto;aspect-ratio:160/187;object-fit:cover}
+.card.dim{opacity:.5;filter:grayscale(1)}
+.card.dim:hover{opacity:.85}
+.authblock{margin-bottom:22px}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.info h3{font-size:1.05rem}
+.meta{color:var(--soft);font-size:.88rem}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.status{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font-size:.85rem;font-weight:700}
+.status.read{color:var(--read);border-color:var(--read)}
+.status.toread{color:var(--toread);border-color:var(--toread)}
+.status.missing{color:var(--miss);border-color:var(--miss)}
+.stars button{border:0;background:none;padding:0 1px;font-size:1.3rem;color:#d9c7c0;line-height:1}
+.stars button.f{color:var(--star)}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:7px 10px;font-size:.88rem;resize:vertical;min-height:44px;background:#fff}
+.del{border:0;background:none;color:var(--soft);font-size:.8rem;text-decoration:underline;padding:0;align-self:flex-start}
+.empty{text-align:center;color:var(--soft);padding:48px 16px}
+.empty h2{color:var(--ink);margin-bottom:6px}
+.author{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+.author h3{font-size:1.1rem}
+.summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:20}
+@media (prefers-reduced-motion:no-preference){.toast{animation:in .2s}@keyframes in{from{opacity:0;transform:translate(-50%,10px)}}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="login-box" id="loginForm">
+    <h1>Ma bibliothèque</h1>
+    <p>Entre ta clé pour ouvrir tes étagères.</p>
+    <input id="key" type="password" placeholder="Clé d’accès" autocomplete="current-password" required aria-label="Clé d’accès">
+    <button class="btn full" type="submit">Ouvrir</button>
+    <div class="err" id="loginErr" role="alert"></div>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <header>
+    <h1>Ma bibliothèque</h1>
+    <nav>
+      <button id="tabLib" class="on">Mes livres</button>
+      <button id="tabCol">Collection</button>
+      <button id="tabAuth">Auteurs lus</button>
+      <button id="tabSearch">Rechercher</button>
+    </nav>
+    <button class="btn ghost sm" id="logout">Quitter</button>
+  </header>
+  <main>
+    <div id="viewLib">
+      <div class="bar" style="justify-content:space-between;align-items:center">
+        <div class="chips" id="chips" style="margin:0"></div>
+        <select id="sort" aria-label="Trier par">
+          <option value="recent">Ajoutés récemment</option>
+          <option value="oldest">Ajoutés il y a longtemps</option>
+          <option value="author">Auteur (A → Z)</option>
+          <option value="title">Titre (A → Z)</option>
+          <option value="rating">Mieux notés</option>
+          <option value="rating_asc">Moins bien notés</option>
+          <option value="volume">Collection et tome</option>
+        </select>
+      </div>
+      <div class="bar"><select id="colFilter" aria-label="Collection"><option value="">Toutes les collections</option></select></div>
+      <details class="card" style="display:block;margin-bottom:18px">
+        <summary style="cursor:pointer;font-weight:700">Ajouter un livre à la main</summary>
+        <form class="bar" id="manualForm" style="margin:12px 0 0">
+          <input type="text" id="mTitle" placeholder="Titre" required aria-label="Titre" style="flex:2;min-width:200px">
+          <input type="text" id="mAuthor" placeholder="Auteur" aria-label="Auteur" style="flex:1;min-width:140px">
+          <input type="text" id="mColl" list="colList" placeholder="Collection (facultatif)" aria-label="Collection" style="flex:1;min-width:160px">
+          <datalist id="colList"></datalist>
+          <input type="number" id="mVol" min="1" placeholder="Tome" aria-label="Tome" style="width:90px">
+          <select id="mStatus" aria-label="Statut"><option value="toread">À lire</option><option value="read">Lu</option><option value="missing">Manquant</option></select>
+          <button class="btn" type="submit">Ajouter</button>
+        </form>
+      </details>
+      <div class="grid" id="libGrid"></div>
+    </div>
+    <div id="viewCol" class="hidden"></div>
+    <div id="viewAuth" class="hidden"></div>
+    <div id="viewSearch" class="hidden">
+      <form class="bar" id="searchForm">
+        <input type="search" id="q" placeholder="Titre, auteur, mot-clé…" aria-label="Recherche" required>
+        <select id="mode" aria-label="Type de recherche">
+          <option value="title">Livres</option>
+          <option value="author">Auteur (voir ses titres)</option>
+        </select>
+        <button class="btn" type="submit">Chercher</button>
+      </form>
+      <div id="results"></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ====== CONFIGURATION : remplace par les valeurs de ton projet Supabase (Settings > API) ====== */
+const SUPABASE_URL = "https://rzsbmlmcpikdrvrsmkwg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_fMIWRnDEklS-8c5N8rT4hA_Dx8htqR4";
+const FIXED_EMAIL = "admin@biblio.local";
+/* ================================================================================================ */
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true }
+});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LABELS = { read: "Lu", toread: "À lire", missing: "Manquant" };
+let books = [];
+let filter = "all";
+let lastWorks = null; // {name, works}
+
+function toast(msg){
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg; document.body.append(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+/* ---------- Authentification ---------- */
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("loginErr").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email: FIXED_EMAIL, password: $("key").value });
+  if (error) { $("loginErr").textContent = "Clé incorrecte ou connexion impossible."; return; }
+  $("key").value = "";
+  await start();
+});
+$("logout").addEventListener("click", async () => {
+  await sb.auth.signOut();
+  $("app").classList.add("hidden"); $("login").classList.remove("hidden");
+});
+async function start(){
+  $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+  await loadBooks();
+}
+(async () => {
+  const { data } = await sb.auth.getSession(); // session mémorisée
+  if (data.session) start();
+})();
+
+/* ---------- Données ---------- */
+async function loadBooks(){
+  const { data, error } = await sb.from("books").select("*").order("created_at", { ascending: false });
+  if (error) { toast("Erreur de chargement : " + error.message); return; }
+  books = data; renderLib();
+}
+async function addBook(b, status){
+  const row = { ol_key: b.key, title: b.title, author: b.author, cover_id: b.cover, year: b.year, status, collection: b.collection || null, volume: b.volume || null };
+  const { data, error } = await sb.from("books").insert(row).select().single();
+  if (error) { toast(error.code === "23505" ? "Déjà dans ta bibliothèque" : "Erreur : " + error.message); return; }
+  books.unshift(data); renderLib(); refreshSearch(); toast("Ajouté : " + b.title);
+}
+async function patchBook(id, patch){
+  const { error } = await sb.from("books").update(patch).eq("id", id);
+  if (error) { toast("Erreur : " + error.message); return false; }
+  Object.assign(books.find(b => b.id === id), patch); return true;
+}
+async function removeBook(id){
+  if (!confirm("Retirer ce livre de ta bibliothèque ?")) return;
+  const { error } = await sb.from("books").delete().eq("id", id);
+  if (error) { toast("Erreur : " + error.message); return; }
+  books = books.filter(b => b.id !== id); renderLib(); refreshSearch();
+}
+
+/* ---------- Rendu ---------- */
+const colCover = v => `https://images.journaux.fr/articles/160x187/M2481-${v}.jpg`;
+const coverHtml = (id, title, url) => url
+  ? `<img class="cover wide" loading="lazy" alt="" src="${esc(url)}">`
+  : id
+  ? `<img class="cover" loading="lazy" alt="" src="https://covers.openlibrary.org/b/id/${id}-M.jpg">`
+  : `<div class="cover" aria-hidden="true">${esc(/^\d+$/.test(title) ? title : String(title || "?")[0])}</div>`;
+
+function starsHtml(id, n){
+  return `<div class="stars" role="group" aria-label="Note">` +
+    [1,2,3,4,5].map(i => `<button data-act="star" data-id="${id}" data-n="${i}" class="${i <= (n||0) ? "f" : ""}" aria-label="${i} étoile${i>1?"s":""}">★</button>`).join("") + `</div>`;
+}
+
+function renderLib(){
+  renderCol(); fillColFilter(); renderAuthors();
+  const counts = { all: books.length };
+  Object.keys(LABELS).forEach(s => counts[s] = books.filter(b => b.status === s).length);
+  $("chips").innerHTML = [["all","Tous"], ...Object.entries(LABELS)].map(([k,l]) =>
+    `<button class="chip ${filter===k?"on":""}" data-filter="${k}">${l} (${counts[k]})</button>`).join("");
+  const cf = $("colFilter").value;
+  const list = books.filter(b => (filter === "all" || b.status === filter) && (!cf || b.collection === cf));
+  const sort = $("sort").value;
+  const lastName = a => (a || "￿").trim().split(/\s+/).pop().toLowerCase();
+  const cmp = (x, y) => String(x).localeCompare(String(y), "fr", { sensitivity: "base" });
+  list.sort((a, b) =>
+    sort === "oldest" ? cmp(a.created_at, b.created_at)
+    : sort === "author" ? (cmp(lastName(a.author), lastName(b.author)) || cmp(a.title, b.title))
+    : sort === "title" ? cmp(a.title, b.title)
+    : sort === "rating" ? ((b.rating || 0) - (a.rating || 0) || cmp(a.title, b.title))
+    : sort === "rating_asc" ? ((a.rating || 99) - (b.rating || 99) || cmp(a.title, b.title))
+    : sort === "volume" ? (cmp(a.collection || "\uffff", b.collection || "\uffff") || ((a.volume || 0) - (b.volume || 0)))
+    : cmp(b.created_at, a.created_at));
+  if (!list.length){
+    $("libGrid").innerHTML = `<div class="empty" style="grid-column:1/-1"><h2>Rien sur cette étagère</h2><p>Va dans « Rechercher » pour ajouter un livre ou explorer un auteur.</p></div>`;
+    return;
+  }
+  $("libGrid").innerHTML = list.map(b => `
+    <article class="card">
+      ${coverHtml(b.cover_id, b.volume || b.title, b.collection === COL && b.volume ? colCover(b.volume) : null)}
+      <div class="info">
+        <h3>${esc(b.title)}</h3>
+        <div class="meta">${esc(b.author || "Auteur inconnu")}${b.year ? " · " + b.year : ""}</div>
+        ${b.collection ? `<div class="meta">${esc(b.collection)}${b.volume ? ", tome " + b.volume : ""}</div>` : ""}
+        <div class="meta">Ajouté le ${new Date(b.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>
+        <div class="row">
+          <select class="status ${b.status}" data-act="status" data-id="${b.id}" aria-label="Statut">
+            ${Object.entries(LABELS).map(([k,l]) => `<option value="${k}" ${b.status===k?"selected":""}>${l}</option>`).join("")}
+          </select>
+          ${starsHtml(b.id, b.rating)}
+        </div>
+        <textarea data-act="comment" data-id="${b.id}" placeholder="Ton commentaire…" aria-label="Commentaire">${esc(b.comment || "")}</textarea>
+        <button class="del" data-act="del" data-id="${b.id}">Retirer</button>
+      </div>
+    </article>`).join("");
+}
+
+/* ---------- Open Library ---------- */
+const OL = "https://openlibrary.org";
+const norm = s => (s || "").toLowerCase().trim();
+const inLib = key => books.find(b => b.ol_key === key);
+
+function resultCard(b){
+  const mine = inLib(b.key);
+  const k = encodeURIComponent(JSON.stringify(b));
+  return `<article class="card">
+    ${coverHtml(b.cover, b.volume || b.title, b.collection === COL && b.volume ? colCover(b.volume) : null)}
+    <div class="info">
+      <h3>${esc(b.title)}</h3>
+      <div class="meta">${esc(b.author || "Auteur inconnu")}${b.year ? " · " + b.year : ""}</div>
+      ${mine
+        ? `<div class="row"><span class="status ${mine.status}">${LABELS[mine.status]}</span>${mine.status !== "read" ? `<button class="btn sm ghost" data-act="markread" data-id="${mine.id}">Marquer lu</button>` : ""}</div>`
+        : `<div class="row">
+            <button class="btn sm" data-act="add" data-b="${k}" data-s="toread">À lire</button>
+            <button class="btn sm ghost" data-act="add" data-b="${k}" data-s="read">Lu</button>
+            <button class="btn sm ghost" data-act="add" data-b="${k}" data-s="missing">Manquant</button>
+          </div>`}
+    </div>
+  </article>`;
+}
+
+function showWorks(){
+  const { name, works } = lastWorks;
+  const owned = works.filter(w => inLib(w.key)).length;
+  $("results").innerHTML = `
+    <div class="summary">
+      <h2>${esc(name)}</h2>
+      <span class="meta">${owned} dans ta bibliothèque sur ${works.length} titres trouvés</span>
+      <button class="btn ghost sm" data-act="back">← Autres auteurs</button>
+    </div>
+    <div class="grid">${works.map(resultCard).join("")}</div>`;
+}
+let lastResults = null;
+function refreshSearch(){ if (lastWorks) showWorks(); else if (lastResults) $("results").innerHTML = lastResults(); }
+
+$("searchForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = $("q").value.trim(); if (!q) return;
+  $("results").innerHTML = `<div class="empty">Recherche en cours…</div>`;
+  lastWorks = null;
+  try {
+    if ($("mode").value === "title"){
+      const r = await (await fetch(`${OL}/search.json?q=${encodeURIComponent(q)}&limit=24&fields=key,title,author_name,first_publish_year,cover_i`)).json();
+      const items = r.docs.map(d => ({ key: d.key, title: d.title, author: (d.author_name||[])[0], year: d.first_publish_year, cover: d.cover_i }));
+      lastResults = () => items.length ? `<div class="grid">${items.map(resultCard).join("")}</div>` : `<div class="empty"><h2>Aucun résultat</h2><p>Essaie une autre orthographe.</p></div>`;
+    } else {
+      const r = await (await fetch(`${OL}/search/authors.json?q=${encodeURIComponent(q)}&limit=10`)).json();
+      lastResults = () => r.docs.length
+        ? r.docs.map(a => `<div class="author"><div><h3>${esc(a.name)}</h3><span class="meta">${a.work_count || 0} œuvres${a.top_work ? " · dont « " + esc(a.top_work) + " »" : ""}</span></div>
+            <button class="btn sm" data-act="author" data-key="${esc(a.key)}" data-name="${esc(a.name)}">Voir ses titres</button></div>`).join("")
+        : `<div class="empty"><h2>Auteur introuvable</h2><p>Vérifie l’orthographe du nom.</p></div>`;
+    }
+    $("results").innerHTML = lastResults();
+  } catch { $("results").innerHTML = `<div class="empty"><h2>Open Library ne répond pas</h2><p>Réessaie dans un instant.</p></div>`; }
+});
+
+async function openAuthor(key, name){
+  $("results").innerHTML = `<div class="empty">Chargement des titres…</div>`;
+  try {
+    const r = await (await fetch(`${OL}/authors/${key}/works.json?limit=200`)).json();
+    const seen = new Set();
+    const works = (r.entries || []).filter(w => { const n = norm(w.title); if (seen.has(n)) return false; seen.add(n); return true; })
+      .map(w => ({ key: w.key, title: w.title, author: name, year: (w.first_publish_date||"").match(/\d{4}/)?.[0] || null, cover: (w.covers||[]).find(c => c > 0) || null }));
+    lastWorks = { name, works }; showWorks();
+  } catch { $("results").innerHTML = `<div class="empty"><h2>Impossible de charger les titres</h2></div>`; }
+}
+
+/* ---------- Collection « Poèmes éternels » (Hachette Collections) ---------- */
+const COL = "Poèmes éternels";
+const COL_DATA = `Baudelaire|Charles Baudelaire
+Rimbaud|Arthur Rimbaud
+Hugo, tome 1|Victor Hugo
+Apollinaire|Guillaume Apollinaire
+Verlaine|Paul Verlaine
+Lamartine|Alphonse de Lamartine
+Musset|Alfred de Musset
+Éluard|Paul Éluard
+Ronsard|Pierre de Ronsard
+La Fontaine|Jean de La Fontaine
+De Vigny|Alfred de Vigny
+Mallarmé|Stéphane Mallarmé
+Du Bellay|Joachim Du Bellay
+Gautier|Théophile Gautier
+Valéry|Paul Valéry
+Nerval|Gérard de Nerval
+Heredia|José-Maria de Heredia
+Shakespeare|William Shakespeare
+Hugo, tome 2|Victor Hugo
+Byron|Lord Byron
+Villon|François Villon
+Keats|John Keats
+Banville|Théodore de Banville
+Poe|Edgar Allan Poe
+Vivien|Renée Vivien
+Goethe|Goethe
+Lautréamont|Lautréamont
+Noailles|Anna de Noailles
+Whitman|Walt Whitman
+Boileau|Nicolas Boileau
+Lamartine, tome 2|Alphonse de Lamartine
+Orléans|Charles d'Orléans
+Virgile|Virgile
+Desbordes - Valmore|Marceline Desbordes-Valmore
+Malherbe|François de Malherbe
+Khayyâm|Omar Khayyâm
+Chénier|André Chénier
+Marot|Clément Marot
+Verhaeren|Émile Verhaeren
+Lao Tseu|Lao-Tseu
+La Fontaine, tome 2|Jean de La Fontaine
+Lope de Vega|Lope de Vega
+Ovide|Ovide
+Cros|Charles Cros
+D'Annunzio|Gabriele d'Annunzio
+Nelligan|Émile Nelligan
+Sully Prudhomme|Sully Prudhomme
+Pétrarque|Pétrarque
+D'Aubigné|Agrippa d'Aubigné
+Sauvage|Cécile Sauvage
+Laforgue|Jules Laforgue
+Rollinat|Maurice Rollinat
+Jammes|Francis Jammes
+Tagore|Rabindranath Tagore
+Valéry|Paul Valéry
+Rutebeuf|Rutebeuf
+Hâfez, tome 1|Hâfez
+Voltaire|Voltaire
+Leconte de Lisle|Leconte de Lisle
+Pouchkine|Alexandre Pouchkine
+Hugo, tome 3|Victor Hugo
+Wordsworth|William Wordsworth
+Ronsard|Pierre de Ronsard
+Deshoulières|Antoinette Deshoulières
+Verlaine, tome 2|Paul Verlaine
+Sainte-Beuve|Sainte-Beuve
+Lamartine, tome 3|Alphonse de Lamartine
+Horace|Horace
+Gautier, tome 2|Théophile Gautier
+Labé|Louise Labé
+Apollinaire, tome 2|Guillaume Apollinaire
+Bertrand|Bertrand
+Noailles|Anna de Noailles
+Régnier|Régnier
+Pouchkine|Alexandre Pouchkine
+Alibert|Alibert
+Banville|Théodore de Banville
+Pizan|Pizan
+Virgile|Virgile
+Pétrarque|Pétrarque
+Éluard|Paul Éluard
+Picard|Picard
+D'Aubigné|Agrippa d'Aubigné
+Mercœur|Mercœur
+Rutebeuf|Rutebeuf
+Ackermann|Ackermann
+Cros|Charles Cros
+Hâfez|Hâfez
+Corbière|Corbière
+Ovide|Ovide`.split("\n").map((l, i) => {
+  const [n, author] = l.split("|"), v = i + 1;
+  return { key: "col:poemes-eternels:" + v, title: `${COL}, tome ${String(v).padStart(2, "0")} : ${n}`, author, collection: COL, volume: v };
+});
+
+function renderCol(){
+  const owned = COL_DATA.filter(b => inLib(b.key)).length;
+  $("viewCol").innerHTML = `
+    <div class="summary">
+      <div><h2>${COL}</h2><span class="meta">Hachette Collections : ${owned} volumes sur ${COL_DATA.length} dans ta bibliothèque</span></div>
+      ${owned < COL_DATA.length ? `<button class="btn ghost sm" data-act="addall">Marquer les volumes restants « Manquant »</button>` : ""}
+    </div>
+    <div class="grid">${COL_DATA.map(resultCard).join("")}</div>`;
+}
+async function addAllMissing(){
+  const rows = COL_DATA.filter(b => !inLib(b.key)).map(b => ({ ol_key: b.key, title: b.title, author: b.author, status: "missing", collection: COL, volume: b.volume }));
+  if (!rows.length || !confirm(`Ajouter ${rows.length} volumes avec le statut « Manquant » ?`)) return;
+  const { data, error } = await sb.from("books").insert(rows).select();
+  if (error) { toast("Erreur : " + error.message); return; }
+  books.unshift(...data); renderLib(); toast(rows.length + " volumes ajoutés");
+}
+function fillColFilter(){
+  const sel = $("colFilter"), cur = sel.value;
+  const cols = [...new Set(books.map(b => b.collection).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">Toutes les collections</option>' + cols.map(c => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("");
+  $("colList").innerHTML = cols.map(c => `<option value="${esc(c)}">`).join("");
+}
+
+/* ---------- Auteurs lus ---------- */
+const authorState = {}; // nom -> { open, loading, works, error }
+const nt = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const ownedWork = w => books.find(b => b.ol_key === w.key || nt(b.title) === nt(w.title));
+const aLast = a => a.trim().split(/\s+/).pop();
+const dimCard = b => resultCard(b).replace('class="card"', 'class="card dim"');
+
+function renderAuthors(){
+  const counts = new Map();
+  books.filter(b => b.status === "read" && b.author).forEach(b => counts.set(b.author, (counts.get(b.author) || 0) + 1));
+  const names = [...counts.keys()].sort((a, b) => aLast(a).localeCompare(aLast(b), "fr", { sensitivity: "base" }));
+  if (!names.length){
+    $("viewAuth").innerHTML = `<div class="empty"><h2>Aucun auteur pour l’instant</h2><p>Marque un livre comme « Lu » : son auteur apparaîtra ici avec tous ses titres.</p></div>`;
+    return;
+  }
+  $("viewAuth").innerHTML = names.map(name => {
+    const st = authorState[name] || {};
+    let body = "";
+    if (st.open){
+      if (st.loading) body = `<div class="empty">Chargement des titres…</div>`;
+      else if (st.error || !st.works) body = `<div class="empty">Impossible de charger les titres de cet auteur. Réessaie en masquant puis en rouvrant.</div>`;
+      else {
+        const items = st.works.map(w => { const o = ownedWork(w); return { item: o ? { ...w, key: o.ol_key } : w, read: o && o.status === "read" }; })
+          .sort((a, b) => (b.read ? 1 : 0) - (a.read ? 1 : 0));
+        const nRead = items.filter(i => i.read).length;
+        body = `<p class="meta">${nRead} lu${nRead > 1 ? "s" : ""} sur ${items.length} titres trouvés. Les livres grisés ne sont pas encore lus.</p>
+          <div class="grid">${items.map(i => i.read ? resultCard(i.item) : dimCard(i.item)).join("")}</div>`;
+      }
+    }
+    return `<section class="authblock">
+      <div class="author"><div><h3>${esc(name)}</h3><span class="meta">${counts.get(name)} livre${counts.get(name) > 1 ? "s" : ""} lu${counts.get(name) > 1 ? "s" : ""} dans ta bibliothèque</span></div>
+        <button class="btn sm ${st.open ? "ghost" : ""}" data-act="authtoggle" data-name="${esc(name)}">${st.open ? "Masquer" : "Voir tous ses livres"}</button></div>
+      ${body}</section>`;
+  }).join("");
+}
+async function toggleAuthor(name){
+  const st = authorState[name] = authorState[name] || {};
+  st.open = !st.open;
+  if (st.open && (!st.works || st.error)){
+    st.loading = true; st.error = false; renderAuthors();
+    try {
+      const a = await (await fetch(`${OL}/search/authors.json?q=${encodeURIComponent(name)}&limit=1`)).json();
+      if (!a.docs.length) throw new Error("introuvable");
+      const r = await (await fetch(`${OL}/authors/${a.docs[0].key.replace("/authors/", "")}/works.json?limit=200`)).json();
+      const seen = new Set();
+      st.works = (r.entries || []).filter(w => { const n = nt(w.title); if (seen.has(n)) return false; seen.add(n); return true; })
+        .map(w => ({ key: w.key, title: w.title, author: name, year: (w.first_publish_date || "").match(/\d{4}/)?.[0] || null, cover: (w.covers || []).find(c => c > 0) || null }));
+    } catch { st.error = true; }
+    st.loading = false;
+  }
+  renderAuthors();
+}
+
+/* ---------- Événements ---------- */
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act],[data-filter]"); if (!el) return;
+  if (el.dataset.filter){ filter = el.dataset.filter; return renderLib(); }
+  const { act, id } = el.dataset;
+  if (act === "add") addBook(JSON.parse(decodeURIComponent(el.dataset.b)), el.dataset.s);
+  else if (act === "author") openAuthor(el.dataset.key.replace("/authors/",""), el.dataset.name);
+  else if (act === "back"){ lastWorks = null; refreshSearch(); }
+  else if (act === "del") removeBook(id);
+  else if (act === "addall") addAllMissing();
+  else if (act === "authtoggle") toggleAuthor(el.dataset.name);
+  else if (act === "markread"){ if (await patchBook(id, { status: "read" })) { renderLib(); refreshSearch(); } }
+  else if (act === "star"){
+    const b = books.find(x => x.id === id), n = +el.dataset.n;
+    if (await patchBook(id, { rating: b.rating === n ? null : n })) renderLib();
+  }
+});
+document.addEventListener("change", async e => {
+  const el = e.target;
+  if (el.dataset.act === "status"){ if (await patchBook(el.dataset.id, { status: el.value })) renderLib(); }
+  if (el.dataset.act === "comment"){ if (await patchBook(el.dataset.id, { comment: el.value.trim() || null })) toast("Commentaire enregistré"); }
+});
+function tab(name){
+  for (const t of ["Lib", "Col", "Auth", "Search"]){
+    $("view" + t).classList.toggle("hidden", t !== name);
+    $("tab" + t).classList.toggle("on", t === name);
+  }
+}
+$("sort").addEventListener("change", renderLib);
+$("colFilter").addEventListener("change", renderLib);
+$("tabLib").onclick = () => tab("Lib");
+$("tabCol").onclick = () => tab("Col");
+$("tabAuth").onclick = () => tab("Auth");
+$("tabSearch").onclick = () => tab("Search");
+$("manualForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  await addBook({ key: "manual:" + crypto.randomUUID(), title: v("mTitle"), author: v("mAuthor") || null, collection: v("mColl") || null, volume: +v("mVol") || null }, $("mStatus").value);
+  e.target.reset();
+});
+</script>
+</body>
+</html>
