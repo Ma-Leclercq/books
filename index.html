@@ -108,7 +108,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:7px
           <option value="volume">Collection et tome</option>
         </select>
       </div>
-      <div class="bar"><select id="colFilter" aria-label="Collection"><option value="">Toutes les collections</option></select></div>
+      <div class="bar"><input type="search" id="libQ" placeholder="Rechercher par titre, auteur, commentaire…" aria-label="Rechercher dans ma bibliothèque"><select id="colFilter" aria-label="Collection"><option value="">Toutes les collections</option></select></div>
       <details class="card" style="display:block;margin-bottom:18px">
         <summary style="cursor:pointer;font-weight:700">Ajouter un livre à la main</summary>
         <form class="bar" id="manualForm" style="margin:12px 0 0">
@@ -229,7 +229,9 @@ function renderLib(){
   $("chips").innerHTML = [["all","Tous"], ...Object.entries(LABELS)].map(([k,l]) =>
     `<button class="chip ${filter===k?"on":""}" data-filter="${k}">${l} (${counts[k]})</button>`).join("");
   const cf = $("colFilter").value;
-  const list = books.filter(b => (filter === "all" || b.status === filter) && (!cf || b.collection === cf));
+  const qq = nt($("libQ").value);
+  const list = books.filter(b => (filter === "all" || b.status === filter) && (!cf || b.collection === cf)
+    && (!qq || nt([b.title, b.author, b.collection, b.comment].join(" ")).includes(qq)));
   const sort = $("sort").value;
   const lastName = a => (a || "￿").trim().split(/\s+/).pop().toLowerCase();
   const cmp = (x, y) => String(x).localeCompare(String(y), "fr", { sensitivity: "base" });
@@ -536,6 +538,7 @@ function tab(name){
   }
 }
 $("sort").addEventListener("change", renderLib);
+$("libQ").addEventListener("input", renderLib);
 $("colFilter").addEventListener("change", renderLib);
 $("tabLib").onclick = () => tab("Lib");
 $("tabCol").onclick = () => tab("Col");
